@@ -47,6 +47,14 @@ One catalog of **skills**, **agents** and **workflows**, installed into Claude C
 | `database-rick` | schema, migrations, indexes, query performance |
 | `mobile-rick` | React Native, Flutter, native iOS and Android |
 | `devops-rick` | CI/CD, containers, infrastructure, deployment (never deploys without a go-ahead) |
+| `ai-rick` | LLM features: integration, prompts, tools, RAG, evals, injection safety |
+| `refactor-rick` | behavior-preserving restructuring, migrations, framework upgrades |
+| `qa-rick` | E2E/browser tests, exploratory testing, bug repro, flaky tests (unit tests stay with `test-writer`) |
+| `performance-rick` | measured speed and size work: Web Vitals, bundles, slow endpoints |
+| `accessibility-rick` | WCAG audit and fixes |
+| `seo-rick` | technical SEO, metadata, structured data, link previews |
+| `i18n-rick` | localization, locale formatting, RTL |
+| `sre-rick` | logging, metrics, alerts, SLOs, incident triage |
 | `docs-rick` | READMEs, API docs, runbooks, changelogs, verified against the code |
 | `explorer` | read-only search and code mapping |
 | `code-writer` | generic implementation when no specialist fits |
