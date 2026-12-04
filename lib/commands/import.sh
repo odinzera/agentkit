@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# agentkit import <path> [agent|workflow]
+# citadel import <path> [agent|workflow]
 cmd_import() {
   local src=${POSITIONAL[0]:-} name dest kind=""
   [[ -n $src && -e $src ]] || die "usage: import <skill-dir | agent.md | command.md>"

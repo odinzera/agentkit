@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# End-to-end tests for agentkit: every run uses a throwaway HOME, never the real one.
+# End-to-end tests for citadel: every run uses a throwaway HOME, never the real one.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
-AK=./agentkit.sh
+AK=./citadel.sh
 pass=0 fail=0
 
 sandbox() {
@@ -13,7 +13,7 @@ ok()   { pass=$((pass + 1)); printf '  ok   %s\n' "$1"; }
 bad()  { fail=$((fail + 1)); printf '  FAIL %s\n' "$1"; }
 check() { local name=$1; shift; if "$@" >/dev/null 2>&1; then ok "$name"; else bad "$name"; fi; }
 has()  { grep -q -- "$2" "$1"; }
-q()    { "$AK" "$@" -c /dev/null >/dev/null 2>&1; }   # -c /dev/null: ignore the repo's agentkit.conf
+q()    { "$AK" "$@" -c /dev/null >/dev/null 2>&1; }   # -c /dev/null: ignore the repo's citadel.conf
 # pen-tester is on-demand only: no workflow may list it as a step or a team member
 # shellcheck disable=SC2016  # backticks are literal markdown, not command substitution
 no_pentester_delegation() { ! grep -qE '^[[:space:]]*[0-9]+\. \*\*pen-tester|^\| `pen-tester`' "$1"/*.md; }
@@ -42,7 +42,7 @@ check "workflow is a command"   test -f "$HOME/.claude/commands/evil-morty.md"
 check "commands are user-only"  has "$HOME/.claude/commands/build.md" "^disable-model-invocation: true$"
 check "pen-tester installed"    test -f "$HOME/.claude/agents/pen-tester.md"
 check "no workflow delegates to pen-tester" no_pentester_delegation catalog/workflows
-check "manifest written"        test -s "$HOME/.claude/.agentkit-manifest"
+check "manifest written"        test -s "$HOME/.claude/.citadel-manifest"
 check "reinstall is idempotent" q install -t claude
 
 echo "conflicts"
@@ -51,7 +51,7 @@ mkdir -p "$HOME/.claude/skills/write-tests"; echo mine >"$HOME/.claude/skills/wr
 q install -t claude -k skills
 check "unmanaged file kept"     has "$HOME/.claude/skills/write-tests/SKILL.md" "^mine$"
 q install -t claude -k skills -o write-tests -f
-check "--force backs up"        bash -c "grep -rqx mine '$HOME/.claude/.agentkit-backups'"
+check "--force backs up"        bash -c "grep -rqx mine '$HOME/.claude/.citadel-backups'"
 check "--force replaces"        has "$HOME/.claude/skills/write-tests/SKILL.md" "^name: write-tests"
 
 echo "uninstall"
@@ -93,7 +93,7 @@ check "--industry keeps workflows"        test -f "$HOME/.claude/commands/evil-m
 check "duplicate names across industries fail validate" bash -c "
   d=\$(mktemp -d); cp -R catalog/. \$d; mkdir -p \$d/agents/art
   cp \$d/agents/music/composer-rick.md \$d/agents/art/composer-rick.md
-  ! AGENTKIT_CATALOG=\$d $AK validate"
+  ! CITADEL_CATALOG=\$d $AK validate"
 
 
 echo "evil-morty composition"
@@ -123,18 +123,27 @@ echo "catalog integrity"
 check "README roster is current"          "$AK" docs check -c /dev/null
 check "agent without a role fails validate" bash -c "
   d=\$(mktemp -d); cp -R catalog/. \$d; sed -i '/^role:/d' \$d/agents/music/composer-rick.md
-  ! AGENTKIT_CATALOG=\$d $AK validate"
+  ! CITADEL_CATALOG=\$d $AK validate"
 check "industry without INDUSTRY.md fails validate" bash -c "
   d=\$(mktemp -d); cp -R catalog/. \$d; rm \$d/industries/music/INDUSTRY.md
-  ! AGENTKIT_CATALOG=\$d $AK validate"
+  ! CITADEL_CATALOG=\$d $AK validate"
 check "new agent scaffolds its industry"  bash -c "
   d=\$(mktemp -d); cp -R catalog/. \$d
-  AGENTKIT_CATALOG=\$d $AK new agent chef-rick kitchen && test -f \$d/industries/kitchen/INDUSTRY.md && grep -q '^role:' \$d/agents/kitchen/chef-rick.md"
+  CITADEL_CATALOG=\$d $AK new agent chef-rick kitchen && test -f \$d/industries/kitchen/INDUSTRY.md && grep -q '^role:' \$d/agents/kitchen/chef-rick.md"
+
+echo "rename migration"
+sandbox
+q install -t claude -o explorer
+mv "$HOME/.claude/.citadel-manifest" "$HOME/.claude/.agentkit-manifest"
+q install -t claude -o explorer
+check "old manifest is adopted"        bash -c "[ -f '$HOME/.claude/.citadel-manifest' ] && [ ! -e '$HOME/.claude/.agentkit-manifest' ]"
+q uninstall -t claude
+check "uninstall still owns old installs" bash -c "[ ! -e '$HOME/.claude/agents/explorer.md' ]"
 
 echo "selection"
 sandbox
 q install -t claude -o explorer
-check "--only installs one"     bash -c "[ \$(wc -l <'$HOME/.claude/.agentkit-manifest') -eq 1 ]"
+check "--only installs one"     bash -c "[ \$(wc -l <'$HOME/.claude/.citadel-manifest') -eq 1 ]"
 check "dry run writes nothing"  bash -c "sb=\$(mktemp -d); HOME=\$sb $AK install -t claude -n -c /dev/null >/dev/null; [ -z \"\$(ls -A \$sb)\" ]"
 
 echo

@@ -1,4 +1,4 @@
-# agentkit
+# citadel
 
 One catalog of **skills**, **agents** (the Citadel's industries of specialist Ricks) and **workflows**, installed into Claude Code, OpenCode, Codex CLI and Gemini CLI (or any tool you add an adapter for) by a single shell script.
 
@@ -13,11 +13,11 @@ One catalog of **skills**, **agents** (the Citadel's industries of specialist Ri
 ```
 
 ```
-./agentkit.sh install -n         # dry run with agentkit.conf defaults
-./agentkit.sh install            # install
-./agentkit.sh status             # what's installed where
-./agentkit.sh uninstall          # removes only what agentkit installed
-./agentkit.sh configure          # pick targets/scope interactively
+./citadel.sh install -n         # dry run with citadel.conf defaults
+./citadel.sh install            # install
+./citadel.sh status             # what's installed where
+./citadel.sh uninstall          # removes only what citadel installed
+./citadel.sh configure          # pick targets/scope interactively
 ```
 
 ## What's in the catalog
@@ -149,7 +149,7 @@ Copywriting, editing and content strategy.
 
 `pen-tester` is **on demand only**: security audit plus safe confirmation against local or authorized targets. It is outside Evil Morty's workflow; ask for it directly ("use the pen-tester on the auth module", or `@pen-tester` in OpenCode).
 
-Install a subset with `./agentkit.sh install -i music,art` (skills and workflows, including `/evil-morty`, always come along). `./agentkit.sh industries` lists everything.
+Install a subset with `./citadel.sh install -i music,art` (skills and workflows, including `/evil-morty`, always come along). `./citadel.sh industries` lists everything.
 
 **Skills**: `commit-message`, `code-review-checklist`, `write-tests`, `definition-of-done`
 
@@ -167,13 +167,13 @@ Install a subset with `./agentkit.sh install -i music,art` (skills and workflows
 | agents | `~/.claude/agents/<n>.md` | `~/.config/opencode/agents/<n>.md` | skipped | skipped |
 | workflows | `~/.claude/commands/<n>.md` | `~/.config/opencode/commands/<n>.md` | `~/.codex/prompts/<n>.md` (global only) | `~/.gemini/commands/<n>.toml` |
 
-¹ OpenCode also reads `.claude/skills`, so when Claude is a target too, agentkit skips OpenCode's copy (and removes one left by an older install) so skills aren't loaded twice.
+¹ OpenCode also reads `.claude/skills`, so when Claude is a target too, citadel skips OpenCode's copy (and removes one left by an older install) so skills aren't loaded twice.
 
 With `--project DIR` the roots become `DIR/.claude`, `DIR/.opencode`, `DIR/.codex`, `DIR/.gemini`. `CLAUDE_CONFIG_DIR`, `XDG_CONFIG_HOME`, `CODEX_HOME` and `GEMINI_HOME` are respected.
 
 ## Writing catalog items
 
-`./agentkit.sh new skill|agent|workflow <name>` scaffolds one. `./agentkit.sh validate` checks them.
+`./citadel.sh new skill|agent|workflow <name>` scaffolds one. `./citadel.sh validate` checks them.
 
 **Skill**: standard `SKILL.md`, portable as-is. Only the Agent Skills spec keys are allowed at the top level (`name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`). The description says what it does **and** "Use when …", since that line is all an agent sees before deciding to load it. Don't summarize the steps in it. Recommended body:
 
@@ -183,7 +183,7 @@ Overview · When to use (and when not) · Steps · Common rationalizations · Re
 
 The *Common rationalizations* table (the excuse an agent uses to skip a step, and why it's wrong) and the *Red flags* list are what keep agents from quietly cutting corners.
 
-**Agent**: lives in an industry folder, `catalog/agents/<industry>/<name>.md` (a new folder is a new industry; `./agentkit.sh new agent <name> <industry>`). Names must be unique across industries because agents install flat. Portable fields, rendered per tool:
+**Agent**: lives in an industry folder, `catalog/agents/<industry>/<name>.md` (a new folder is a new industry; `./citadel.sh new agent <name> <industry>`). Names must be unique across industries because agents install flat. Portable fields, rendered per tool:
 
 ```yaml
 ---
@@ -228,8 +228,10 @@ new <skill|agent|workflow> <name> [industry]   import <path> [agent|workflow]
 
 ## Safety
 
-- Each target root has a `.agentkit-manifest`; uninstall and reinstall only touch paths listed there.
-- Files you created yourself are skipped unless you pass `--force`; then the original is moved to `<root>/.agentkit-backups/<timestamp>/` first.
+- Installs made before the rename (`.agentkit-manifest`) are adopted automatically on the next run.
+
+- Each target root has a `.citadel-manifest`; uninstall and reinstall only touch paths listed there.
+- Files you created yourself are skipped unless you pass `--force`; then the original is moved to `<root>/.citadel-backups/<timestamp>/` first.
 - `--link` symlinks skills so catalog edits go live; agents and workflows are rendered, so re-run `install` after editing them.
 
 ## Architecture
@@ -241,7 +243,7 @@ catalog/                      content only, no logic
   industries/<industry>/INDUSTRY.md description + playbook for that industry
   workflows/<name>.md               slash commands (evil-morty is a template)
 lib/
-  cli.sh        flags and agentkit.conf          catalog.sh   what exists on disk
+  cli.sh        flags and citadel.conf          catalog.sh   what exists on disk
   select.sh     what applies to this run         citadel.sh   industries, rosters, composed prompts
   install.sh    drives the adapters              common.sh    frontmatter + managed file placement
   commands/     one file per command
@@ -250,15 +252,15 @@ lib/
 
 Layers depend downward only: commands → install/citadel → select → catalog → common, and adapters only see an item path plus helpers.
 
-**Evil Morty is composed, not hand-written.** `catalog/workflows/evil-morty.md` is a small core prompt containing `{{CITADEL}}`. At install time, for each target, agentkit replaces it with the industries that would be installed there (honoring `--industry`, `--exclude`, `--with`, optional items and per-item targets), each with its roster table and the playbook from its `INDUSTRY.md`. Install `-i music` and he only knows the music industry. On tools without subagents (Codex, Gemini) the roster is presented as roles to play. The README roster is generated from the same code (`./agentkit.sh docs`), and CI fails if it is stale.
+**Evil Morty is composed, not hand-written.** `catalog/workflows/evil-morty.md` is a small core prompt containing `{{CITADEL}}`. At install time, for each target, citadel replaces it with the industries that would be installed there (honoring `--industry`, `--exclude`, `--with`, optional items and per-item targets), each with its roster table and the playbook from its `INDUSTRY.md`. Install `-i music` and he only knows the music industry. On tools without subagents (Codex, Gemini) the roster is presented as roles to play. The README roster is generated from the same code (`./citadel.sh docs`), and CI fails if it is stale.
 
-**Adding an industry:** `./agentkit.sh new agent <name> <industry>` creates the folder and an `INDUSTRY.md` to fill in. No other file changes.
+**Adding an industry:** `./citadel.sh new agent <name> <industry>` creates the folder and an `INDUSTRY.md` to fill in. No other file changes.
 
 ## Development
 
 ```
-./agentkit.sh validate    # catalog lint (roles, industries, names)
-./agentkit.sh docs check  # README roster matches the catalog
+./citadel.sh validate    # catalog lint (roles, industries, names)
+./citadel.sh docs check  # README roster matches the catalog
 ./tests/run.sh            # end-to-end tests in throwaway HOME dirs
 ```
 

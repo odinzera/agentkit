@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# agentkit new <kind> <name> [industry]
+# citadel new <kind> <name> [industry]
 cmd_new() {
   local kind=${POSITIONAL[0]:-} name=${POSITIONAL[1]:-} industry=${POSITIONAL[2]:-} dest
   [[ -n $kind && -n $name ]] || die "usage: new <skill|agent|workflow> <name> [industry]"

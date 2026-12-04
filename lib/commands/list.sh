@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# agentkit list
+# citadel list
 cmd_list() {
   local kind name path
   for kind in $KIND_LIST; do

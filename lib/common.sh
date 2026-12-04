@@ -6,16 +6,17 @@ AK_DRY_RUN=${AK_DRY_RUN:-0}
 AK_FORCE=${AK_FORCE:-0}
 AK_LINK=${AK_LINK:-0}
 AK_STAMP=$(date +%Y%m%d-%H%M%S)
-MANIFEST=.agentkit-manifest
+MANIFEST=.citadel-manifest
+LEGACY_MANIFEST=.agentkit-manifest   # from before the rename
 
-# shellcheck disable=SC2034  # colour vars are also used by agentkit.sh
+# shellcheck disable=SC2034  # colour vars are also used by citadel.sh
 if [[ -t 1 ]]; then C_G=$'\033[32m' C_Y=$'\033[33m' C_R=$'\033[31m' C_D=$'\033[2m' C_B=$'\033[1m' C_0=$'\033[0m'
 else C_G='' C_Y='' C_R='' C_D='' C_B='' C_0=''; fi
 
 info() { printf '  %s+%s %s\n' "$C_G" "$C_0" "$*"; }
 note() { printf '  %s-%s %s\n' "$C_D" "$C_0" "$*"; }
 warn() { printf '  %s!%s %s\n' "$C_Y" "$C_0" "$*" >&2; }
-die()  { printf '%sagentkit:%s %s\n' "$C_R" "$C_0" "$*" >&2; exit 1; }
+die()  { printf '%scitadel:%s %s\n' "$C_R" "$C_0" "$*" >&2; exit 1; }
 
 # --- frontmatter -----------------------------------------------------------
 # fm_get FILE KEY -> raw value of a top-level "key: value" line (quotes kept)
@@ -40,8 +41,17 @@ fm_body() {
 split_list() { tr ',[:upper:]' ' [:lower:]' <<<"$1" | tr -s ' ' '\n' | sed '/^$/d'; }
 
 # --- manifest --------------------------------------------------------------
-# Each target root keeps a manifest of the relative paths agentkit wrote, so
-# uninstall only ever touches files agentkit owns.
+# manifest_migrate ROOT — adopt a manifest written under the old name, so installs made
+# before the rename are still tracked (and can be uninstalled) instead of orphaned.
+manifest_migrate() {
+  [[ -f $1/$LEGACY_MANIFEST && ! -e $1/$MANIFEST ]] || return 0
+  ((AK_DRY_RUN)) && return 0
+  mv "$1/$LEGACY_MANIFEST" "$1/$MANIFEST"
+  [[ -d $1/.agentkit-backups && ! -e $1/.citadel-backups ]] && mv "$1/.agentkit-backups" "$1/.citadel-backups"
+  return 0
+}
+# Each target root keeps a manifest of the relative paths citadel wrote, so
+# uninstall only ever touches files citadel owns.
 manifest_has() { grep -qxF "$2" "$1/$MANIFEST" 2>/dev/null; }
 manifest_add() { manifest_has "$1" "$2" || printf '%s\n' "$2" >>"$1/$MANIFEST"; }
 manifest_del() {
@@ -64,7 +74,7 @@ _place() {
   case $AK_ACTION in
     status)
       if ((exists && managed)); then info "$rel"
-      elif ((exists)); then warn "$rel ${C_D}(exists, not managed by agentkit)${C_0}"
+      elif ((exists)); then warn "$rel ${C_D}(exists, not managed by citadel)${C_0}"
       else note "$rel ${C_D}(not installed)${C_0}"; fi
       return 1 ;;
     uninstall)
@@ -76,9 +86,9 @@ _place() {
   esac
 
   if ((exists && !managed)); then
-    if ((!AK_FORCE)); then warn "skip $dest (exists, not managed by agentkit; use --force)"; return 1; fi
+    if ((!AK_FORCE)); then warn "skip $dest (exists, not managed by citadel; use --force)"; return 1; fi
     if ((AK_DRY_RUN)); then note "would back up and replace $dest"; return 1; fi
-    local bak="$root/.agentkit-backups/$AK_STAMP/$rel"
+    local bak="$root/.citadel-backups/$AK_STAMP/$rel"
     mkdir -p "$(dirname "$bak")" && mv -- "$dest" "$bak"
     warn "backed up $dest -> $bak"
   fi

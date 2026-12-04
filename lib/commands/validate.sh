@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# agentkit validate
+# citadel validate
 cmd_validate() {
   local kind name path f errs=0 seen="" warns=() agent_names=" "
   for kind in "${KIND_DIRS[@]}"; do

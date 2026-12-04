@@ -8,6 +8,7 @@ run_targets() {
     # shellcheck disable=SC1090
     source "$AK_HOME/lib/targets/$t.sh"
     ROOT=$("${t}_root")
+    manifest_migrate "$ROOT"
     printf '\n%s%s%s %s(%s, %s)%s\n' "$C_B" "$t" "$C_0" "$C_D" "$AK_SCOPE" "$ROOT" "$C_0"
     for kind in $KIND_LIST; do
       [[ " ${KIND_DIRS[*]} " == *" $kind "* ]] || die "unknown kind '$kind' (use: ${KIND_DIRS[*]})"

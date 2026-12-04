@@ -1,22 +1,22 @@
 # shellcheck shell=bash
 # shellcheck disable=SC2034  # settings are shared with the sourced modules
 # Command line and configuration: usage text, target discovery, and parsing of
-# flags + agentkit.conf into the global settings the other modules read.
+# flags + citadel.conf into the global settings the other modules read.
 
 usage() {
   cat <<EOF
-${C_B}agentkit${C_0} — manage skills, agents and workflows for AI coding tools
+${C_B}citadel${C_0} — manage skills, agents and workflows for AI agent tools
 
-${C_B}Usage:${C_0} ./agentkit.sh <command> [options]
+${C_B}Usage:${C_0} ./citadel.sh <command> [options]
 
 ${C_B}Commands:${C_0}
   list                     Show everything in the catalog
   industries               Show the Citadel's industries and the Ricks in each
   docs [check]             Regenerate (or verify) the README roster from the catalog
   install                  Install catalog items into the configured targets
-  uninstall                Remove items agentkit installed (never touches other files)
+  uninstall                Remove items citadel installed (never touches other files)
   status                   Show what is installed where
-  configure                Interactively write agentkit.conf
+  configure                Interactively write citadel.conf
   new <kind> <name> [industry]   Scaffold a new skill | agent | workflow (agents can join an industry)
   import <path>            Copy an existing skill dir / agent .md / command .md into the catalog
   validate                 Check catalog items for required fields
@@ -32,26 +32,26 @@ ${C_B}Options:${C_0}
   -x, --exclude LIST       Skip these item names
   -w, --with LIST          Also install these optional items
   -l, --link               Symlink skills instead of copying (edits in the catalog go live)
-  -f, --force              Replace files not managed by agentkit (originals are backed up)
+  -f, --force              Replace files not managed by citadel (originals are backed up)
   -n, --dry-run            Show what would happen
-  -c, --config FILE        Config file (default: $AK_HOME/agentkit.conf)
+  -c, --config FILE        Config file (default: $AK_HOME/citadel.conf)
   -h, --help               Show this help
 
 ${C_B}Examples:${C_0}
-  ./agentkit.sh install                            # use agentkit.conf defaults
-  ./agentkit.sh install -t claude,opencode -n      # preview for two tools
-  ./agentkit.sh install -p ~/code/app -k skills    # only skills, into one project
-  ./agentkit.sh install -o code-reviewer,feature   # just two items
-  ./agentkit.sh install -i music,art               # only the music and art industries
-  ./agentkit.sh install -w my-optional-item        # everything + an item marked optional: true
-  ./agentkit.sh uninstall -t all
+  ./citadel.sh install                            # use citadel.conf defaults
+  ./citadel.sh install -t claude,opencode -n      # preview for two tools
+  ./citadel.sh install -p ~/code/app -k skills    # only skills, into one project
+  ./citadel.sh install -o code-reviewer,feature   # just two items
+  ./citadel.sh install -i music,art               # only the music and art industries
+  ./citadel.sh install -w my-optional-item        # everything + an item marked optional: true
+  ./citadel.sh uninstall -t all
 EOF
 }
 
 available_targets() { local f; for f in "$AK_HOME"/lib/targets/*.sh; do basename "$f" .sh; done; }
 
-# Defaults, overridden by agentkit.conf, then by flags.
-CONFIG_FILE=$AK_HOME/agentkit.conf
+# Defaults, overridden by citadel.conf, then by flags.
+CONFIG_FILE=$AK_HOME/citadel.conf
 TARGETS="claude" SCOPE="global" PROJECT_DIR="" KINDS="skills agents workflows"
 ONLY="" EXCLUDE="" WITH="" LINK_SKILLS=0 INDUSTRY=""
 POSITIONAL=()

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# agentkit — one catalog of skills, agents and workflows, installed into
+# citadel — one catalog of skills, agents and workflows, installed into
 # Claude Code, OpenCode, Codex, Gemini (or any target you add under lib/targets/).
 #
 # Layout: lib/cli.sh (flags, config) · lib/catalog.sh (what exists) · lib/select.sh
@@ -10,7 +10,7 @@
 set -euo pipefail
 
 AK_HOME=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-CATALOG=${AGENTKIT_CATALOG:-$AK_HOME/catalog}
+CATALOG=${CITADEL_CATALOG:-$AK_HOME/catalog}
 KIND_DIRS=(skills agents workflows)
 
 for _m in common cli catalog select citadel install commands/list commands/industries commands/validate \

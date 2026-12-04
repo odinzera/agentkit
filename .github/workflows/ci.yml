@@ -6,10 +6,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: shellcheck
-        run: shellcheck -x agentkit.sh lib/*.sh lib/commands/*.sh lib/targets/*.sh tests/run.sh
+        run: shellcheck -x citadel.sh lib/*.sh lib/commands/*.sh lib/targets/*.sh tests/run.sh
       - name: validate catalog
-        run: ./agentkit.sh validate
+        run: ./citadel.sh validate
       - name: README roster is current
-        run: ./agentkit.sh docs check
+        run: ./citadel.sh docs check
       - name: tests
         run: ./tests/run.sh

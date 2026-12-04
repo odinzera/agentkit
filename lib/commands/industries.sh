@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# agentkit industries
+# citadel industries
 cmd_industries() {
   local name path ind d
   printf '%sThe Citadel%s\n' "$C_B" "$C_0"

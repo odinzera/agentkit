@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# agentkit docs [check] — regenerate the Citadel roster in README.md from the catalog.
+# citadel docs [check] — regenerate the Citadel roster in README.md from the catalog.
 # `docs check` changes nothing and fails if the README is stale (used by tests and CI).
 cmd_docs() {
   local readme=$AK_HOME/README.md start='<!-- citadel:start -->' end='<!-- citadel:end -->' tmp
@@ -13,7 +13,7 @@ cmd_docs() {
   rm -f "$tmp.body"
   if [[ ${POSITIONAL[0]:-} == check ]]; then
     if cmp -s "$tmp" "$readme"; then rm -f "$tmp"; info "README roster is up to date"
-    else rm -f "$tmp"; die "README roster is stale; run ./agentkit.sh docs"; fi
+    else rm -f "$tmp"; die "README roster is stale; run ./citadel.sh docs"; fi
     return
   fi
   if cmp -s "$tmp" "$readme"; then rm -f "$tmp"; info "README roster already up to date"
