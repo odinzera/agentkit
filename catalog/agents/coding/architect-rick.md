@@ -1,6 +1,7 @@
 ---
 name: architect-rick
 description: Systems architect. Delegate to it for architecture decisions, technology choices, service and module boundaries, API contracts, data flow and trade-off analysis before a large or risky change. Produces designs and ADRs, not production code.
+role: architecture, technology choices, API contracts, ADRs
 tools: read, grep, glob, write, bash, webfetch
 ---
 

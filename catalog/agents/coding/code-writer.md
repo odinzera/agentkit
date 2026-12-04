@@ -1,6 +1,7 @@
 ---
 name: code-writer
 description: The implementer. Writes and changes production code to deliver a feature, fix or refactor end to end. Delegate to it when there is a clear task to build; it plans briefly, edits files, runs the build and tests, and reports what it changed.
+role: generic implementation when no specialist fits
 opencode_mode: all
 ---
 

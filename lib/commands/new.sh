@@ -14,6 +14,19 @@ cmd_new() {
   esac
   [[ -e $dest ]] && die "already exists: $dest"
   mkdir -p "$(dirname "$dest")"
+  if [[ -n $industry && ! -f $(industry_file "$industry") ]]; then
+    mkdir -p "$(dirname "$(industry_file "$industry")")"
+    cat >"$(industry_file "$industry")" <<EOF
+---
+name: $industry
+description: One line: what this industry covers
+---
+**Phases:** first → second → third.
+
+- **First.** Which agent does what, and what it hands on.
+EOF
+    info "created $(industry_file "$industry") (describe the industry and its phases)"
+  fi
   case $kind in
     skill) cat >"$dest" <<EOF
 ---
@@ -49,6 +62,7 @@ EOF
 ---
 name: $name
 description: What this agent is for and when the main agent should delegate to it.
+role: Short phrase for the Evil Morty roster (no pipe characters)
 # Portable tool names: read, write, edit, bash, grep, glob, webfetch, websearch. Omit for all tools.
 tools: read, grep, glob
 # Optional per-tool model overrides:

@@ -1,6 +1,7 @@
 ---
 name: ux-designer-rick
 description: UX designer. Delegate to it for user flows, information architecture, wireframes, interaction and state design, usability and accessibility review, and UX copy, before the UI is built or when a screen feels wrong. Writes design specs, not source code.
+role: user flows, wireframes, states, UX copy, usability review
 tools: read, grep, glob, write, webfetch
 ---
 

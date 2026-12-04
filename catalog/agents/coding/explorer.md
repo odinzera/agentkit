@@ -1,6 +1,7 @@
 ---
 name: explorer
 description: Fast read-only codebase search. Delegate to it to locate where something is implemented, trace a call path, or map an unfamiliar area, when only the conclusion is needed.
+role: locating code and mapping an area (read-only)
 tools: read, grep, glob
 claude_model: haiku
 ---

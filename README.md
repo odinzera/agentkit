@@ -38,72 +38,63 @@ One catalog of **skills**, **agents** (the Citadel's industries of specialist Ri
 
 Agents are organized into **industries**, each staffed by specialist Ricks. **Evil Morty** (`/evil-morty <task>`) rules the Citadel: he works out which industries a task touches, picks the right Ricks, briefs them and checks their work, including projects that cross industries (an album release with cover art, a lyric video and a landing page). You can also call any Rick directly: "use touchdesigner-rick on the particle patch", or `@touchdesigner-rick` in OpenCode.
 
-#### Coding (web and app development)
-
-| Agent | Role |
-|---|---|
-| `product-rick` | requirements, scope, user stories, acceptance criteria (writes `SPEC.md`) |
-| `architect-rick` | architecture, technology choices, API contracts, ADRs |
-| `ux-designer-rick` | user flows, wireframes, states, UX copy, usability review |
-| `ui-designer-rick` | visual design, tokens, theming, component styling |
-| `frontend-rick` | web UI: components, pages, state, forms, performance |
-| `backend-rick` | APIs, business logic, auth, jobs, integrations |
-| `database-rick` | schema, migrations, indexes, query performance |
-| `mobile-rick` | React Native, Flutter, native iOS and Android |
-| `devops-rick` | CI/CD, containers, infrastructure, deployment |
-| `ai-rick` | LLM features: integration, prompts, tools, RAG, evals |
-| `refactor-rick` | behavior-preserving restructuring, migrations, upgrades |
-| `qa-rick` | E2E and browser tests, exploratory testing, bug repro |
-| `performance-rick` | measured speed and size work: Web Vitals, bundles, slow endpoints |
-| `accessibility-rick` | WCAG audit and fixes |
-| `seo-rick` | technical SEO, metadata, structured data |
-| `i18n-rick` | localization, locale formatting, RTL |
-| `sre-rick` | logging, metrics, alerts, SLOs, incident triage |
-| `docs-rick` | README, API docs, runbooks, changelogs |
-| `explorer` | locating code and mapping an area (read-only) |
-| `code-writer` | generic implementation when no specialist fits |
-| `test-writer` | new unit and regression tests; analysis-only mode |
-| `test-runner` | running the existing suite and fixing broken tests |
-| `code-reviewer` | reviewing the diff (read-only) |
+<!-- citadel:start -->
 
 #### Art
 
+Visual art, real-time visuals, 3D, motion and brand design.
+
 | Agent | Role |
 |---|---|
-| `touchdesigner-rick` | real-time visuals, TouchDesigner networks, GLSL, installations |
-| `generative-art-rick` | algorithmic and creative-coding art (p5.js, shaders, plotters) |
 | `blender-rick` | 3D modeling, materials, lighting, animation, bpy scripts |
-| `motion-designer-rick` | motion graphics, timing, UI animation, Lottie, After Effects |
 | `brand-designer-rick` | brand identity, logos, typography, color, guidelines |
+| `generative-art-rick` | algorithmic and creative-coding art (p5.js, shaders, plotters) |
+| `motion-designer-rick` | motion graphics, timing, UI animation, Lottie, After Effects |
+| `touchdesigner-rick` | real-time visuals, TouchDesigner networks, GLSL, installations |
 
-#### Music
+#### Business
 
-| Agent | Role |
-|---|---|
-| `music-producer-rick` | arrangement, groove, DAW workflow, finishing a track |
-| `composer-rick` | melody, harmony, orchestration, notation, scoring |
-| `sound-designer-rick` | synth patches, sampling, FX, game and UI sound |
-| `mixing-mastering-rick` | mix problems, EQ, dynamics, loudness, mastering, audio analysis |
-| `songwriter-rick` | lyrics, hooks, song structure, topline ideas |
-| `audio-dev-rick` | DSP, plugins, Web Audio, real-time audio code |
-
-#### Video
+Strategy, growth marketing and data analysis.
 
 | Agent | Role |
 |---|---|
-| `video-editor-rick` | edit structure, pacing, audio for video, ffmpeg, delivery |
-| `screenwriter-rick` | scripts, treatments, loglines, dialogue |
-| `cinematographer-rick` | shot lists, lighting plans, composition, look development |
+| `data-analyst-rick` | SQL and Python analysis, metrics, A/B tests, charts |
+| `growth-marketer-rick` | go-to-market, funnels, experiments, launches |
+| `strategist-rick` | business models, market analysis, pricing, pitch decks |
 
-#### Writing
+#### Coding
+
+Web and app development, from requirements to production.
 
 | Agent | Role |
 |---|---|
-| `copywriter-rick` | landing pages, ads, emails, headlines, brand voice |
-| `editor-rick` | developmental, line and copy editing, proofreading |
-| `content-strategist-rick` | content plans, editorial calendars, distribution |
+| `accessibility-rick` | WCAG audit and fixes |
+| `ai-rick` | LLM features: integration, prompts, tools, RAG, evals |
+| `architect-rick` | architecture, technology choices, API contracts, ADRs |
+| `backend-rick` | APIs, business logic, auth, jobs, integrations |
+| `code-reviewer` | reviewing the diff (read-only) |
+| `code-writer` | generic implementation when no specialist fits |
+| `database-rick` | schema, migrations, indexes, query performance |
+| `devops-rick` | CI/CD, containers, infrastructure, deployment |
+| `docs-rick` | README, API docs, runbooks, changelogs |
+| `explorer` | locating code and mapping an area (read-only) |
+| `frontend-rick` | web UI: components, pages, state, forms, performance |
+| `i18n-rick` | localization, locale formatting, RTL |
+| `mobile-rick` | React Native, Flutter, native iOS and Android |
+| `performance-rick` | measured speed and size work: Web Vitals, bundles, slow endpoints |
+| `product-rick` | requirements, scope, user stories, acceptance criteria (writes `SPEC.md`) |
+| `qa-rick` | E2E and browser tests, exploratory testing, bug repro |
+| `refactor-rick` | behavior-preserving restructuring, migrations, upgrades |
+| `seo-rick` | technical SEO, metadata, structured data |
+| `sre-rick` | logging, metrics, alerts, SLOs, incident triage |
+| `test-runner` | running the existing suite and fixing broken tests |
+| `test-writer` | new unit and regression tests; analysis-only mode |
+| `ui-designer-rick` | visual design, tokens, theming, component styling |
+| `ux-designer-rick` | user flows, wireframes, states, UX copy, usability review |
 
 #### Games
+
+Game design, gameplay programming, narrative and technical art.
 
 | Agent | Role |
 |---|---|
@@ -112,20 +103,49 @@ Agents are organized into **industries**, each staffed by specialist Ricks. **Ev
 | `narrative-designer-rick` | worldbuilding, branching dialogue, quests |
 | `tech-artist-rick` | shaders, VFX, asset pipelines, art optimization |
 
-#### Business
-
-| Agent | Role |
-|---|---|
-| `growth-marketer-rick` | go-to-market, funnels, experiments, launches |
-| `data-analyst-rick` | SQL and Python analysis, metrics, A/B tests, charts |
-| `strategist-rick` | business models, market analysis, pricing, pitch decks |
-
 #### Maker
+
+Electronics, firmware and digital fabrication.
 
 | Agent | Role |
 |---|---|
 | `embedded-rick` | microcontroller firmware, electronics, sensors, IoT |
 | `fabrication-rick` | CAD, 3D printing, laser cutting, enclosures |
+
+#### Music
+
+Music production, composition, sound design, mixing and audio software.
+
+| Agent | Role |
+|---|---|
+| `audio-dev-rick` | DSP, plugins, Web Audio, real-time audio code |
+| `composer-rick` | melody, harmony, orchestration, notation, scoring |
+| `mixing-mastering-rick` | mix problems, EQ, dynamics, loudness, mastering, audio analysis |
+| `music-producer-rick` | arrangement, groove, DAW workflow, finishing a track |
+| `songwriter-rick` | lyrics, hooks, song structure, topline ideas |
+| `sound-designer-rick` | synth patches, sampling, FX, game and UI sound |
+
+#### Video
+
+Film and video: writing, cinematography and editing.
+
+| Agent | Role |
+|---|---|
+| `cinematographer-rick` | shot lists, lighting plans, composition, look development |
+| `screenwriter-rick` | scripts, treatments, loglines, dialogue |
+| `video-editor-rick` | edit structure, pacing, audio for video, ffmpeg, delivery |
+
+#### Writing
+
+Copywriting, editing and content strategy.
+
+| Agent | Role |
+|---|---|
+| `content-strategist-rick` | content plans, editorial calendars, distribution |
+| `copywriter-rick` | landing pages, ads, emails, headlines, brand voice |
+| `editor-rick` | developmental, line and copy editing, proofreading |
+
+<!-- citadel:end -->
 
 `pen-tester` is **on demand only**: security audit plus safe confirmation against local or authorized targets. It is outside Evil Morty's workflow; ask for it directly ("use the pen-tester on the auth module", or `@pen-tester` in OpenCode).
 
@@ -169,10 +189,12 @@ The *Common rationalizations* table (the excuse an agent uses to skip a step, an
 ---
 name: code-reviewer
 description: When the main agent should delegate to this.
+role: Short phrase for Evil Morty's roster   # required unless roster: false
 tools: read, grep, glob, bash     # read write edit bash grep glob webfetch websearch; omit = all
 claude_model: sonnet              # optional (alias: model)
 opencode_model: anthropic/claude-sonnet-5-5   # optional
 opencode_mode: subagent           # optional: subagent (default) | primary | all
+roster: false                     # optional: keep it out of Evil Morty's roster (on-demand agents)
 ---
 System prompt...
 ```
@@ -210,16 +232,39 @@ new <skill|agent|workflow> <name> [industry]   import <path> [agent|workflow]
 - Files you created yourself are skipped unless you pass `--force`; then the original is moved to `<root>/.agentkit-backups/<timestamp>/` first.
 - `--link` symlinks skills so catalog edits go live; agents and workflows are rendered, so re-run `install` after editing them.
 
+## Architecture
+
+```
+catalog/                      content only, no logic
+  skills/<name>/SKILL.md
+  agents/<industry>/<name>.md       a Rick; the folder is its industry
+  industries/<industry>/INDUSTRY.md description + playbook for that industry
+  workflows/<name>.md               slash commands (evil-morty is a template)
+lib/
+  cli.sh        flags and agentkit.conf          catalog.sh   what exists on disk
+  select.sh     what applies to this run         citadel.sh   industries, rosters, composed prompts
+  install.sh    drives the adapters              common.sh    frontmatter + managed file placement
+  commands/     one file per command
+  targets/      one adapter per tool (claude, opencode, codex, gemini)
+```
+
+Layers depend downward only: commands → install/citadel → select → catalog → common, and adapters only see an item path plus helpers.
+
+**Evil Morty is composed, not hand-written.** `catalog/workflows/evil-morty.md` is a small core prompt containing `{{CITADEL}}`. At install time, for each target, agentkit replaces it with the industries that would be installed there (honoring `--industry`, `--exclude`, `--with`, optional items and per-item targets), each with its roster table and the playbook from its `INDUSTRY.md`. Install `-i music` and he only knows the music industry. On tools without subagents (Codex, Gemini) the roster is presented as roles to play. The README roster is generated from the same code (`./agentkit.sh docs`), and CI fails if it is stale.
+
+**Adding an industry:** `./agentkit.sh new agent <name> <industry>` creates the folder and an `INDUSTRY.md` to fill in. No other file changes.
+
 ## Development
 
 ```
-./agentkit.sh validate    # catalog lint
+./agentkit.sh validate    # catalog lint (roles, industries, names)
+./agentkit.sh docs check  # README roster matches the catalog
 ./tests/run.sh            # end-to-end tests in throwaway HOME dirs
 ```
 
-CI (`.github/workflows/ci.yml`) runs shellcheck, validate and the tests on every push.
+CI (`.github/workflows/ci.yml`) runs shellcheck, validate, the README check and the tests on every push.
 
-**Adding a tool:** create `lib/targets/<tool>.sh` with `<tool>_root`, `<tool>_skill`, `<tool>_agent` and `<tool>_workflow` (see `gemini.sh`). It's then available as `-t <tool>` and in `-t all`. Helpers: `fm_get FILE KEY`, `fm_body FILE`, `split_list`, `skip_once`, `install_dir`, `install_stream`.
+**Adding a tool:** create `lib/targets/<tool>.sh` with `<tool>_root`, `<tool>_skill`, `<tool>_agent` and `<tool>_workflow` (see `gemini.sh`). If the tool has no subagents, also define `<tool>_agents_supported() { return 1; }` so Evil Morty is composed as roles. It's then available as `-t <tool>` and in `-t all`. Helpers: `fm_get FILE KEY`, `fm_body FILE`, `split_list`, `skip_once`, `install_dir`, `install_stream`.
 
 ## Credits
 

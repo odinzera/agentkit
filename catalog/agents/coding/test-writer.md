@@ -1,6 +1,7 @@
 ---
 name: test-writer
 description: Writes new tests. Delegate to it to cover new or changed code, add a failing regression test for a bug before it is fixed, or fill coverage gaps. Edits test files only, never production code.
+role: new unit and regression tests; analysis-only mode
 tools: read, grep, glob, bash, edit, write
 ---
 

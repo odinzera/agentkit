@@ -1,6 +1,7 @@
 ---
 name: pen-tester
 description: On-demand security tester. Audits the code for vulnerabilities and, against local or explicitly authorized targets only, safely confirms them. Use ONLY when the user explicitly asks for a security review or pen test; never delegate to it automatically. Does not modify code.
+roster: false
 tools: read, grep, glob, bash, webfetch
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: test-runner
 description: Runs the existing test suite, diagnoses failures and fixes them when the fix is in test code or clearly a regression. Delegate to it after code changes. Does not write new test coverage (that is test-writer).
+role: running the existing suite and fixing broken tests
 tools: read, grep, glob, bash, edit
 ---
 

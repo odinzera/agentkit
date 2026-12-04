@@ -11,6 +11,7 @@ codex_root() {
 
 codex_skill() { install_dir "$ROOT" "skills/$2" "$1"; }
 
+codex_agents_supported() { return 1; }   # lets /evil-morty be composed as roles instead of subagents
 codex_agent() { skip_once codex_agents "codex: agents are not supported, skipping"; }
 
 codex_workflow() {

@@ -1,6 +1,7 @@
 ---
 name: ui-designer-rick
 description: UI and visual designer. Delegate to it for visual design, design systems, tokens (color, type, spacing), component styling, theming and dark mode, and making an interface look consistent and polished. Can write styles and token files.
+role: visual design, tokens, theming, component styling
 tools: read, write, edit, grep, glob, bash, webfetch
 ---
 

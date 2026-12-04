@@ -11,6 +11,7 @@ gemini_root() {
 
 gemini_skill() { install_dir "$ROOT" "skills/$2" "$1"; }
 
+gemini_agents_supported() { return 1; }   # lets /evil-morty be composed as roles instead of subagents
 gemini_agent() { skip_once gemini_agents "gemini: agents are not supported, skipping"; }
 
 _toml_basic() { local s; s=$(fm_unquote "$1"); s=${s//\\/\\\\}; s=${s//\"/\\\"}; printf '"%s"' "$s"; }

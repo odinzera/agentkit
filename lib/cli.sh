@@ -12,6 +12,7 @@ ${C_B}Usage:${C_0} ./agentkit.sh <command> [options]
 ${C_B}Commands:${C_0}
   list                     Show everything in the catalog
   industries               Show the Citadel's industries and the Ricks in each
+  docs [check]             Regenerate (or verify) the README roster from the catalog
   install                  Install catalog items into the configured targets
   uninstall                Remove items agentkit installed (never touches other files)
   status                   Show what is installed where

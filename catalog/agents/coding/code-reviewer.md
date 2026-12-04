@@ -1,6 +1,7 @@
 ---
 name: code-reviewer
 description: Reviews a diff or set of files for bugs, security issues and maintainability problems. Delegate to it after finishing a change and before committing. Read-only.
+role: reviewing the diff (read-only)
 tools: read, grep, glob, bash
 claude_model: sonnet
 ---

@@ -29,3 +29,23 @@ is_optional() { [[ $(fm_unquote "$(fm_get "$(item_file "$1" "$2")" optional)") =
 describe() { # describe KIND PATH
   fm_unquote "$(fm_get "$(item_file "$1" "$2")" description)"
 }
+
+# --- industries ------------------------------------------------------------
+# An industry is a folder under agents/; its INDUSTRY.md (frontmatter + playbook)
+# lives at industries/<name>/INDUSTRY.md and is what Evil Morty reads for that field.
+industry_file() { echo "$CATALOG/industries/$1/INDUSTRY.md"; }
+
+# catalog_industries -> industry names, one per line, sorted
+catalog_industries() {
+  local d; for d in "$CATALOG"/agents/*/; do [[ -d $d ]] && basename "$d"; done | sort
+}
+
+# agents_in_industry NAME -> lines of "name<TAB>path"
+agents_in_industry() {
+  local n p; while IFS=$'\t' read -r n p; do
+    [[ $(item_industry agents "$p") == "$1" ]] && printf '%s\t%s\n' "$n" "$p"
+  done < <(items agents)
+  return 0
+}
+
+industry_description() { fm_unquote "$(fm_get "$(industry_file "$1")" description)"; }

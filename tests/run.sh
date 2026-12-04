@@ -18,12 +18,13 @@ q()    { "$AK" "$@" -c /dev/null >/dev/null 2>&1; }   # -c /dev/null: ignore the
 # shellcheck disable=SC2016  # backticks are literal markdown, not command substitution
 no_pentester_delegation() { ! grep -qE '^[[:space:]]*[0-9]+\. \*\*pen-tester|^\| `pen-tester`' "$1"/*.md; }
 
-# every catalog agent (pen-tester is on-demand) must appear on Evil Morty's roster, or he can't delegate to it
+# every agent that opts into the roster must appear in the composed Evil Morty prompt $1
 roster_complete() {
   local f n rc=0
   for f in catalog/agents/*/*.md; do
-    n=$(basename "$f" .md); [[ $n == pen-tester ]] && continue
-    grep -qF "\`$n\`" catalog/workflows/evil-morty.md || { echo "missing from roster: $n"; rc=1; }
+    grep -q '^roster: false' "$f" && continue
+    n=$(basename "$f" .md)
+    grep -qF "\`$n\`" "$1" || { echo "missing from roster: $n"; rc=1; }
   done
   return $rc
 }
@@ -83,8 +84,7 @@ echo "industries"
 sandbox
 q install -t claude
 check "nested agents install flat"       test -f "$HOME/.claude/agents/touchdesigner-rick.md"
-check "every agent is on evil-morty's roster" roster_complete
-check "industries command lists music"   bash -c "$AK industries -c /dev/null | grep -qx music"
+check "industries command lists music"   bash -c "$AK industries -c /dev/null | grep -q '^music'"
 sandbox
 q install -t claude -i music
 check "--industry installs that industry" test -f "$HOME/.claude/agents/composer-rick.md"
@@ -94,9 +94,42 @@ check "duplicate names across industries fail validate" bash -c "
   d=\$(mktemp -d); cp -R catalog/. \$d; mkdir -p \$d/agents/art
   cp \$d/agents/music/composer-rick.md \$d/agents/art/composer-rick.md
   ! AGENTKIT_CATALOG=\$d $AK validate"
-check "new agent joins an industry"       bash -c "
+
+
+echo "evil-morty composition"
+sandbox
+q install -t claude
+EM=$HOME/.claude/commands/evil-morty.md
+check "placeholder is replaced"           bash -c "! grep -q '{{CITADEL}}' '$EM'"
+check "roster lists every rostered agent" roster_complete "$EM"
+check "opted-out agent is not on the roster" bash -c "! grep -qF '| \`pen-tester\` |' '$EM'"
+check "industry playbook is included"     has "$EM" "Phases:"
+sandbox
+q install -t claude -i music
+check "--industry narrows the roster"     bash -c "grep -qF '| \`composer-rick\` |' '$HOME/.claude/commands/evil-morty.md' && ! grep -qF '| \`frontend-rick\` |' '$HOME/.claude/commands/evil-morty.md'"
+sandbox
+q install -t claude -x composer-rick
+check "--exclude removes it from the roster" bash -c "! grep -qF '| \`composer-rick\` |' '$HOME/.claude/commands/evil-morty.md'"
+sandbox
+q install -t claude -o evil-morty
+check "--only evil-morty keeps the full roster" has "$HOME/.claude/commands/evil-morty.md" "composer-rick"
+sandbox
+q install -t gemini,opencode
+check "no-subagent tools get roles"       has "$HOME/.gemini/commands/evil-morty.toml" "no subagents"
+check "opencode primary agent is composed" has "$XDG_CONFIG_HOME/opencode/agents/evil-morty.md" "composer-rick"
+check "source file keeps its placeholder" has catalog/workflows/evil-morty.md "{{CITADEL}}"
+
+echo "catalog integrity"
+check "README roster is current"          "$AK" docs check -c /dev/null
+check "agent without a role fails validate" bash -c "
+  d=\$(mktemp -d); cp -R catalog/. \$d; sed -i '/^role:/d' \$d/agents/music/composer-rick.md
+  ! AGENTKIT_CATALOG=\$d $AK validate"
+check "industry without INDUSTRY.md fails validate" bash -c "
+  d=\$(mktemp -d); cp -R catalog/. \$d; rm \$d/industries/music/INDUSTRY.md
+  ! AGENTKIT_CATALOG=\$d $AK validate"
+check "new agent scaffolds its industry"  bash -c "
   d=\$(mktemp -d); cp -R catalog/. \$d
-  AGENTKIT_CATALOG=\$d $AK new agent chef-rick kitchen && test -f \$d/agents/kitchen/chef-rick.md"
+  AGENTKIT_CATALOG=\$d $AK new agent chef-rick kitchen && test -f \$d/industries/kitchen/INDUSTRY.md && grep -q '^role:' \$d/agents/kitchen/chef-rick.md"
 
 echo "selection"
 sandbox

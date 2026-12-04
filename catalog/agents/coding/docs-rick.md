@@ -1,6 +1,7 @@
 ---
 name: docs-rick
 description: Technical writer. Delegate to it for READMEs, API docs, architecture overviews, setup and onboarding guides, runbooks, changelogs and in-code documentation that must match what the code actually does.
+role: README, API docs, runbooks, changelogs
 tools: read, write, edit, grep, glob, bash
 claude_model: sonnet
 ---
