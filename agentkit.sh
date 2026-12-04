@@ -17,11 +17,12 @@ ${C_B}Usage:${C_0} ./agentkit.sh <command> [options]
 
 ${C_B}Commands:${C_0}
   list                     Show everything in the catalog
+  industries               Show the Citadel's industries and the Ricks in each
   install                  Install catalog items into the configured targets
   uninstall                Remove items agentkit installed (never touches other files)
   status                   Show what is installed where
   configure                Interactively write agentkit.conf
-  new <kind> <name>        Scaffold a new skill | agent | workflow in the catalog
+  new <kind> <name> [industry]   Scaffold a new skill | agent | workflow (agents can join an industry)
   import <path>            Copy an existing skill dir / agent .md / command .md into the catalog
   validate                 Check catalog items for required fields
   targets                  List available targets
@@ -31,6 +32,7 @@ ${C_B}Options:${C_0}
   -g, --global             Install to user-level config dirs (default)
   -p, --project [DIR]      Install into a project (default: current dir)
   -k, --kinds LIST         Limit to: skills,agents,workflows
+  -i, --industry LIST      Only agents from these industries (skills and workflows are unaffected)
   -o, --only LIST          Only these item names (comma-separated)
   -x, --exclude LIST       Skip these item names
   -w, --with LIST          Also install these optional items
@@ -45,6 +47,7 @@ ${C_B}Examples:${C_0}
   ./agentkit.sh install -t claude,opencode -n      # preview for two tools
   ./agentkit.sh install -p ~/code/app -k skills    # only skills, into one project
   ./agentkit.sh install -o code-reviewer,feature   # just two items
+  ./agentkit.sh install -i music,art               # only the music and art industries
   ./agentkit.sh install -w my-optional-item        # everything + an item marked optional: true
   ./agentkit.sh uninstall -t all
 EOF
@@ -55,7 +58,7 @@ available_targets() { local f; for f in "$AK_HOME"/lib/targets/*.sh; do basename
 # --- config ----------------------------------------------------------------
 CONFIG_FILE=$AK_HOME/agentkit.conf
 TARGETS="claude" SCOPE="global" PROJECT_DIR="" KINDS="skills agents workflows"
-ONLY="" EXCLUDE="" WITH="" LINK_SKILLS=0
+ONLY="" EXCLUDE="" WITH="" LINK_SKILLS=0 INDUSTRY=""
 
 # pick up --config before loading, so flags still override the file
 args=("$@")
@@ -75,6 +78,7 @@ while [[ $# -gt 0 ]]; do
       SCOPE=project
       if [[ ${2:-} && $2 != -* ]]; then PROJECT_DIR=$2; shift; else PROJECT_DIR=$PWD; fi ;;
     -k | --kinds) KINDS=$2; shift ;;
+    -i | --industry) INDUSTRY=$2; shift ;;
     -o | --only) ONLY=$2; shift ;;
     -x | --exclude) EXCLUDE=$2; shift ;;
     -w | --with) WITH=$2; shift ;;
@@ -96,6 +100,7 @@ AK_PROJECT=$(cd "${PROJECT_DIR:-$PWD}" 2>/dev/null && pwd) || die "project dir n
 [[ $TARGETS == all ]] && TARGETS=$(available_targets | paste -sd' ')
 TARGET_LIST=$(split_list "$TARGETS")
 KIND_LIST=$(split_list "$KINDS")
+INDUSTRY_LIST=" $(split_list "${INDUSTRY,,}" | tr '\n' ' ') "
 ONLY_LIST=" $(split_list "$ONLY" | tr '\n' ' ') "
 EXCLUDE_LIST=" $(split_list "$EXCLUDE" | tr '\n' ' ') "
 WITH_LIST=" $(split_list "$WITH" | tr '\n' ' ') "
@@ -108,11 +113,18 @@ items() {
     skills) for p in "$CATALOG"/skills/*/; do
               [[ -f $p/SKILL.md ]] || continue; p=${p%/}; printf '%s\t%s\n' "$(basename "$p")" "$p"
             done ;;
-    agents | workflows) for p in "$CATALOG/$kind"/*.md; do
+    agents | workflows) for p in "$CATALOG/$kind"/*.md "$CATALOG/$kind"/*/*.md; do
               [[ -f $p ]] || continue
               name=$(fm_unquote "$(fm_get "$p" name)"); printf '%s\t%s\n' "${name:-$(basename "$p" .md)}" "$p"
             done ;;
   esac
+}
+
+# item_industry KIND PATH -> the industry an agent belongs to (its catalog sub-directory), else empty
+item_industry() {
+  [[ $1 == agents ]] || return 0
+  local d; d=$(basename "$(dirname "$2")")
+  [[ $d == agents ]] || echo "$d"
 }
 
 selected() {
@@ -132,6 +144,11 @@ wanted() {
   # status and uninstall always consider them so nothing is left behind
   if [[ $AK_ACTION == install ]] && is_optional "$kind" "$3"; then
     [[ $ONLY_LIST == *"$n"* || $WITH_LIST == *"$n"* ]] || return 1
+  fi
+  # --industry limits agents that belong to an industry; everything else passes
+  if [[ $INDUSTRY_LIST != "  " ]]; then
+    local ind; ind=$(item_industry "$kind" "$3")
+    [[ -z $ind || $INDUSTRY_LIST == *" ${ind,,} "* ]] || return 1
   fi
   only=$(fm_get "$f" targets)   # optional per-item target restriction
   [[ -z $only || " $(split_list "$only" | tr '\n' ' ') " == *" $4 "* ]]
@@ -170,6 +187,8 @@ cmd_list() {
     while IFS=$'\t' read -r name path; do
       selected "$name" || continue
       local tag="" tg; tg=$(fm_get "$(item_file "$kind" "$path")" targets)
+      local ind; ind=$(item_industry "$kind" "$path")
+      [[ -n $ind ]] && { [[ " $INDUSTRY_LIST " == *" ${ind,,} "* || $INDUSTRY_LIST == "  " ]] || continue; tag+="${C_Y}[$ind]${C_0} "; }
       is_optional "$kind" "$path" && tag+="${C_Y}[optional]${C_0} "
       [[ -n $tg ]] && tag+="${C_Y}[$(fm_unquote "$tg") only]${C_0} "
       printf '  %-24s %s%s%s%s\n' "$name" "$tag" "$C_D" "$(describe "$kind" "$path" | cut -c1-90)" "$C_0"
@@ -177,8 +196,22 @@ cmd_list() {
   done
 }
 
+cmd_industries() {
+  local name path ind inds
+  inds=$(items agents | while IFS=$'\t' read -r _ path; do item_industry agents "$path"; done | sort -u)
+  printf '%sThe Citadel%s\n' "$C_B" "$C_0"
+  for ind in $inds; do
+    [[ $INDUSTRY_LIST == "  " || $INDUSTRY_LIST == *" ${ind,,} "* ]] || continue
+    printf '\n%s%s%s\n' "$C_B" "$ind" "$C_0"
+    while IFS=$'\t' read -r name path; do
+      [[ $(item_industry agents "$path") == "$ind" ]] || continue
+      printf '  %-24s %s%s%s\n' "$name" "$C_D" "$(describe agents "$path" | cut -c1-80)" "$C_0"
+    done < <(items agents)
+  done
+}
+
 cmd_validate() {
-  local kind name path f errs=0 seen="" warns=()
+  local kind name path f errs=0 seen="" warns=() agent_names=" "
   for kind in "${KIND_DIRS[@]}"; do
     while IFS=$'\t' read -r name path; do
       f=$path; [[ $kind == skills ]] && f=$path/SKILL.md
@@ -200,6 +233,11 @@ cmd_validate() {
       if ((${#problems[@]})); then
         errs=$((errs + 1)); warn "$kind/$name: $(IFS=';'; echo "${problems[*]}")"
       fi
+      # agents install flat, so two industries can't both own a name
+      if [[ $kind == agents ]]; then
+        [[ $agent_names == *" $name "* ]] && { errs=$((errs + 1)); warn "agents/$name: name used twice across industries"; }
+        agent_names+="$name "
+      fi
       # skills and workflows share the slash-command namespace in Claude Code
       [[ $kind != agents ]] && { [[ " $seen " == *" $name "* ]] && { errs=$((errs + 1)); warn "'$name' is both a skill and a workflow; they collide as /$name"; }; seen+=" $name"; }
     done < <(items "$kind")
@@ -210,12 +248,14 @@ cmd_validate() {
 }
 
 cmd_new() {
-  local kind=${POSITIONAL[0]:-} name=${POSITIONAL[1]:-} dest
-  [[ -n $kind && -n $name ]] || die "usage: new <skill|agent|workflow> <name>"
+  local kind=${POSITIONAL[0]:-} name=${POSITIONAL[1]:-} industry=${POSITIONAL[2]:-} dest
+  [[ -n $kind && -n $name ]] || die "usage: new <skill|agent|workflow> <name> [industry]"
+  [[ -z $industry || $industry =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "industry must be lowercase-kebab-case"
+  [[ -z $industry || $kind == agent ]] || die "only agents belong to an industry"
   [[ $name =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "name must be lowercase-kebab-case"
   case $kind in
     skill) dest=$CATALOG/skills/$name/SKILL.md ;;
-    agent) dest=$CATALOG/agents/$name.md ;;
+    agent) dest=$CATALOG/agents/${industry:+$industry/}$name.md ;;
     workflow) dest=$CATALOG/workflows/$name.md ;;
     *) die "kind must be skill, agent or workflow" ;;
   esac
@@ -324,6 +364,7 @@ cmd_configure() {
   read -rp "Targets to install into [$TARGETS]: " t; t=${t:-$TARGETS}
   read -rp "Scope (global/project) [$SCOPE]: " s; s=${s:-$SCOPE}
   read -rp "Kinds [$KINDS]: " k; k=${k:-$KINDS}
+  read -rp "Industries (blank = all; see './agentkit.sh industries') [$INDUSTRY]: " IND_IN; IND_IN=${IND_IN:-$INDUSTRY}
   read -rp "Only these items (blank = all) [$ONLY]: " ONLY_IN; ONLY_IN=${ONLY_IN:-$ONLY}
   read -rp "Exclude items [$EXCLUDE]: " EX_IN; EX_IN=${EX_IN:-$EXCLUDE}
   local opt; opt=$(for kd in "${KIND_DIRS[@]}"; do items "$kd" | while IFS=$'\t' read -r n p; do is_optional "$kd" "$p" && echo "$n"; done; done | paste -sd' ')
@@ -335,6 +376,7 @@ TARGETS="$t"          # $(available_targets | paste -sd' ') (space or comma sepa
 SCOPE="$s"            # global | project
 PROJECT_DIR=""        # used when SCOPE=project (blank = current dir)
 KINDS="$k"
+INDUSTRY="$IND_IN"    # blank = every industry; e.g. "coding music"
 ONLY="$ONLY_IN"       # blank = everything in the catalog
 EXCLUDE="$EX_IN"
 WITH="$WITH_IN"       # optional items to include
@@ -345,6 +387,7 @@ EOF
 
 case $CMD in
   list) cmd_list ;;
+  industries) cmd_industries ;;
   install) AK_ACTION=install run_targets ;;
   uninstall) AK_ACTION=uninstall run_targets ;;
   status) AK_ACTION=status run_targets ;;

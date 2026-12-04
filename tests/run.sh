@@ -18,6 +18,16 @@ q()    { "$AK" "$@" -c /dev/null >/dev/null 2>&1; }   # -c /dev/null: ignore the
 # shellcheck disable=SC2016  # backticks are literal markdown, not command substitution
 no_pentester_delegation() { ! grep -qE '^[[:space:]]*[0-9]+\. \*\*pen-tester|^\| `pen-tester`' "$1"/*.md; }
 
+# every catalog agent (pen-tester is on-demand) must appear on Evil Morty's roster, or he can't delegate to it
+roster_complete() {
+  local f n rc=0
+  for f in catalog/agents/*/*.md; do
+    n=$(basename "$f" .md); [[ $n == pen-tester ]] && continue
+    grep -qF "\`$n\`" catalog/workflows/evil-morty.md || { echo "missing from roster: $n"; rc=1; }
+  done
+  return $rc
+}
+
 echo "catalog"
 check "validate passes" "$AK" validate
 
@@ -68,6 +78,25 @@ check "gemini renames /plan"    test -f "$HOME/.gemini/commands/planning.toml"
 check "gemini skills"           test -f "$HOME/.gemini/skills/definition-of-done/SKILL.md"
 check "codex prompts"           test -f "$HOME/.codex/prompts/build.md"
 check "codex skips agents"      bash -c "[ ! -e '$HOME/.codex/agents' ]"
+
+echo "industries"
+sandbox
+q install -t claude
+check "nested agents install flat"       test -f "$HOME/.claude/agents/touchdesigner-rick.md"
+check "every agent is on evil-morty's roster" roster_complete
+check "industries command lists music"   bash -c "$AK industries -c /dev/null | grep -qx music"
+sandbox
+q install -t claude -i music
+check "--industry installs that industry" test -f "$HOME/.claude/agents/composer-rick.md"
+check "--industry skips the others"       bash -c "[ ! -e '$HOME/.claude/agents/frontend-rick.md' ]"
+check "--industry keeps workflows"        test -f "$HOME/.claude/commands/evil-morty.md"
+check "duplicate names across industries fail validate" bash -c "
+  d=\$(mktemp -d); cp -R catalog/. \$d; mkdir -p \$d/agents/art
+  cp \$d/agents/music/composer-rick.md \$d/agents/art/composer-rick.md
+  ! AGENTKIT_CATALOG=\$d $AK validate"
+check "new agent joins an industry"       bash -c "
+  d=\$(mktemp -d); cp -R catalog/. \$d
+  AGENTKIT_CATALOG=\$d $AK new agent chef-rick kitchen && test -f \$d/agents/kitchen/chef-rick.md"
 
 echo "selection"
 sandbox

@@ -1,6 +1,6 @@
 # agentkit
 
-One catalog of **skills**, **agents** and **workflows**, installed into Claude Code, OpenCode, Codex CLI and Gemini CLI (or any tool you add an adapter for) by a single shell script.
+One catalog of **skills**, **agents** (the Citadel's industries of specialist Ricks) and **workflows**, installed into Claude Code, OpenCode, Codex CLI and Gemini CLI (or any tool you add an adapter for) by a single shell script.
 
 ```
   DEFINE        PLAN          BUILD         VERIFY        REVIEW        SHIP
@@ -34,34 +34,102 @@ One catalog of **skills**, **agents** and **workflows**, installed into Claude C
 | `/feature`, `/bugfix` | shortcuts | Lighter single-pass versions for everyday work |
 | `/release-notes` | ship | Drafts user-facing notes from git history |
 
-**Agents: the Citadel.** Evil Morty (`/evil-morty`) rules it and picks the right Ricks for the job. You can also call any of them directly: "use ux-designer-rick on the checkout flow", or `@ux-designer-rick` in OpenCode.
+### The Citadel
+
+Agents are organized into **industries**, each staffed by specialist Ricks. **Evil Morty** (`/evil-morty <task>`) rules the Citadel: he works out which industries a task touches, picks the right Ricks, briefs them and checks their work, including projects that cross industries (an album release with cover art, a lyric video and a landing page). You can also call any Rick directly: "use touchdesigner-rick on the particle patch", or `@touchdesigner-rick` in OpenCode.
+
+#### Coding (web and app development)
 
 | Agent | Role |
 |---|---|
-| `product-rick` | requirements, scope, user stories, acceptance criteria (writes docs only) |
-| `architect-rick` | architecture, tech choices, API contracts, ADRs (no production code) |
-| `ux-designer-rick` | user flows, wireframes, states, UX copy, usability and a11y review |
+| `product-rick` | requirements, scope, user stories, acceptance criteria (writes `SPEC.md`) |
+| `architect-rick` | architecture, technology choices, API contracts, ADRs |
+| `ux-designer-rick` | user flows, wireframes, states, UX copy, usability review |
 | `ui-designer-rick` | visual design, tokens, theming, component styling |
-| `frontend-rick` | web UI: components, pages, state, forms, performance, a11y |
+| `frontend-rick` | web UI: components, pages, state, forms, performance |
 | `backend-rick` | APIs, business logic, auth, jobs, integrations |
 | `database-rick` | schema, migrations, indexes, query performance |
 | `mobile-rick` | React Native, Flutter, native iOS and Android |
-| `devops-rick` | CI/CD, containers, infrastructure, deployment (never deploys without a go-ahead) |
-| `ai-rick` | LLM features: integration, prompts, tools, RAG, evals, injection safety |
-| `refactor-rick` | behavior-preserving restructuring, migrations, framework upgrades |
-| `qa-rick` | E2E/browser tests, exploratory testing, bug repro, flaky tests (unit tests stay with `test-writer`) |
+| `devops-rick` | CI/CD, containers, infrastructure, deployment |
+| `ai-rick` | LLM features: integration, prompts, tools, RAG, evals |
+| `refactor-rick` | behavior-preserving restructuring, migrations, upgrades |
+| `qa-rick` | E2E and browser tests, exploratory testing, bug repro |
 | `performance-rick` | measured speed and size work: Web Vitals, bundles, slow endpoints |
 | `accessibility-rick` | WCAG audit and fixes |
-| `seo-rick` | technical SEO, metadata, structured data, link previews |
+| `seo-rick` | technical SEO, metadata, structured data |
 | `i18n-rick` | localization, locale formatting, RTL |
 | `sre-rick` | logging, metrics, alerts, SLOs, incident triage |
-| `docs-rick` | READMEs, API docs, runbooks, changelogs, verified against the code |
-| `explorer` | read-only search and code mapping |
+| `docs-rick` | README, API docs, runbooks, changelogs |
+| `explorer` | locating code and mapping an area (read-only) |
 | `code-writer` | generic implementation when no specialist fits |
-| `test-writer` | writes new tests and failing regression tests (test files only); analysis-only mode for `/ship` |
-| `test-runner` | runs the existing suite and fixes broken tests |
-| `code-reviewer` | severity-ranked review of a diff (read-only) |
-| `pen-tester` | **on demand only.** Security audit plus safe confirmation against local or authorized targets. Outside the Citadel's workflow; ask for it directly ("use the pen-tester on the auth module", or `@pen-tester` in OpenCode) |
+| `test-writer` | new unit and regression tests; analysis-only mode |
+| `test-runner` | running the existing suite and fixing broken tests |
+| `code-reviewer` | reviewing the diff (read-only) |
+
+#### Art
+
+| Agent | Role |
+|---|---|
+| `touchdesigner-rick` | real-time visuals, TouchDesigner networks, GLSL, installations |
+| `generative-art-rick` | algorithmic and creative-coding art (p5.js, shaders, plotters) |
+| `blender-rick` | 3D modeling, materials, lighting, animation, bpy scripts |
+| `motion-designer-rick` | motion graphics, timing, UI animation, Lottie, After Effects |
+| `brand-designer-rick` | brand identity, logos, typography, color, guidelines |
+
+#### Music
+
+| Agent | Role |
+|---|---|
+| `music-producer-rick` | arrangement, groove, DAW workflow, finishing a track |
+| `composer-rick` | melody, harmony, orchestration, notation, scoring |
+| `sound-designer-rick` | synth patches, sampling, FX, game and UI sound |
+| `mixing-mastering-rick` | mix problems, EQ, dynamics, loudness, mastering, audio analysis |
+| `songwriter-rick` | lyrics, hooks, song structure, topline ideas |
+| `audio-dev-rick` | DSP, plugins, Web Audio, real-time audio code |
+
+#### Video
+
+| Agent | Role |
+|---|---|
+| `video-editor-rick` | edit structure, pacing, audio for video, ffmpeg, delivery |
+| `screenwriter-rick` | scripts, treatments, loglines, dialogue |
+| `cinematographer-rick` | shot lists, lighting plans, composition, look development |
+
+#### Writing
+
+| Agent | Role |
+|---|---|
+| `copywriter-rick` | landing pages, ads, emails, headlines, brand voice |
+| `editor-rick` | developmental, line and copy editing, proofreading |
+| `content-strategist-rick` | content plans, editorial calendars, distribution |
+
+#### Games
+
+| Agent | Role |
+|---|---|
+| `game-designer-rick` | core loops, mechanics, balance, GDDs, playtest plans |
+| `gameplay-programmer-rick` | Unity, Unreal, Godot, web games: gameplay code and performance |
+| `narrative-designer-rick` | worldbuilding, branching dialogue, quests |
+| `tech-artist-rick` | shaders, VFX, asset pipelines, art optimization |
+
+#### Business
+
+| Agent | Role |
+|---|---|
+| `growth-marketer-rick` | go-to-market, funnels, experiments, launches |
+| `data-analyst-rick` | SQL and Python analysis, metrics, A/B tests, charts |
+| `strategist-rick` | business models, market analysis, pricing, pitch decks |
+
+#### Maker
+
+| Agent | Role |
+|---|---|
+| `embedded-rick` | microcontroller firmware, electronics, sensors, IoT |
+| `fabrication-rick` | CAD, 3D printing, laser cutting, enclosures |
+
+`pen-tester` is **on demand only**: security audit plus safe confirmation against local or authorized targets. It is outside Evil Morty's workflow; ask for it directly ("use the pen-tester on the auth module", or `@pen-tester` in OpenCode).
+
+Install a subset with `./agentkit.sh install -i music,art` (skills and workflows, including `/evil-morty`, always come along). `./agentkit.sh industries` lists everything.
 
 **Skills**: `commit-message`, `code-review-checklist`, `write-tests`, `definition-of-done`
 
@@ -95,7 +163,7 @@ Overview · When to use (and when not) · Steps · Common rationalizations · Re
 
 The *Common rationalizations* table (the excuse an agent uses to skip a step, and why it's wrong) and the *Red flags* list are what keep agents from quietly cutting corners.
 
-**Agent**: portable fields, rendered per tool:
+**Agent**: lives in an industry folder, `catalog/agents/<industry>/<name>.md` (a new folder is a new industry; `./agentkit.sh new agent <name> <industry>`). Names must be unique across industries because agents install flat. Portable fields, rendered per tool:
 
 ```yaml
 ---
@@ -128,11 +196,11 @@ gemini_name: planning             # optional: different command name on Gemini (
 ## Commands and options
 
 ```
-list | install | uninstall | status | validate | targets | configure
-new <skill|agent|workflow> <name>       import <path> [agent|workflow]
+list | industries | install | uninstall | status | validate | targets | configure
+new <skill|agent|workflow> <name> [industry]   import <path> [agent|workflow]
 
 -t claude,opencode,codex,gemini | all   -g global (default)   -p [DIR] project
--k skills,agents,workflows   -o only,these   -x exclude,these   -w with,optional
+-k skills,agents,workflows   -i industries   -o only,these   -x exclude,these   -w with,optional
 -l symlink skills            -f force        -n dry run         -c config file
 ```
 
