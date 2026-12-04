@@ -27,7 +27,7 @@ q install -t claude
 check "skill copied"            test -f "$HOME/.claude/skills/write-tests/SKILL.md"
 check "agent rendered"          has "$HOME/.claude/agents/explorer.md" "^tools: Read, Grep, Glob$"
 check "agent model mapped"      has "$HOME/.claude/agents/explorer.md" "^model: haiku$"
-check "workflow is a command"   test -f "$HOME/.claude/commands/master.md"
+check "workflow is a command"   test -f "$HOME/.claude/commands/evil-morty.md"
 check "commands are user-only"  has "$HOME/.claude/commands/build.md" "^disable-model-invocation: true$"
 check "pen-tester installed"    test -f "$HOME/.claude/agents/pen-tester.md"
 check "no workflow delegates to pen-tester" no_pentester_delegation catalog/workflows
@@ -54,7 +54,7 @@ sandbox
 q install -t opencode
 check "subagent mode"           has "$XDG_CONFIG_HOME/opencode/agents/code-reviewer.md" "^mode: subagent$"
 check "read-only tools off"     has "$XDG_CONFIG_HOME/opencode/agents/code-reviewer.md" "^  write: false$"
-check "master primary agent"    has "$XDG_CONFIG_HOME/opencode/agents/master.md" "^mode: primary$"
+check "evil-morty primary agent"    has "$XDG_CONFIG_HOME/opencode/agents/evil-morty.md" "^mode: primary$"
 check "skills when alone"       test -d "$XDG_CONFIG_HOME/opencode/skills/write-tests"
 q install -t claude,opencode
 check "no duplicate skills with claude" bash -c "[ ! -e '$XDG_CONFIG_HOME/opencode/skills/write-tests' ]"

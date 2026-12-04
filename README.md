@@ -9,7 +9,7 @@ One catalog of **skills**, **agents** and **workflows**, installed into Claude C
  └───────┘    └───────┘    └───────┘    └───────┘    └───────┘    └───────┘
   /spec        /plan        /build    (inside /build)  /ship  (parallel review)
 
-  …or hand the whole thing to /master <task>
+  …or hand the whole thing to /evil-morty <task>
 ```
 
 ```
@@ -30,28 +30,38 @@ One catalog of **skills**, **agents** and **workflows**, installed into Claude C
 | `/plan` | plan | Breaks the spec into small vertical tasks in `tasks/plan.md`, each with a "done when" check |
 | `/build` · `/build auto` | build + verify | Next task test-first (red → green → full suite → one commit). `auto` runs every task after a single approval and stops on anything risky |
 | `/ship [range]` | review + ship | Runs code-reviewer, test-runner and a test-gap analysis **in parallel**, merges them into GO / NO-GO with a rollback plan |
-| `/master <task>` | all | Orchestrator: triage → recon → plan → build → verify → review, delegating each phase |
+| `/evil-morty <task>` | all | Runs the Citadel: triage → recon → define → plan → build → verify → review → docs, delegating each phase to the right specialist |
 | `/feature`, `/bugfix` | shortcuts | Lighter single-pass versions for everyday work |
 | `/release-notes` | ship | Drafts user-facing notes from git history |
 
-**Agents**
+**Agents: the Citadel.** Evil Morty (`/evil-morty`) rules it and picks the right Ricks for the job. You can also call any of them directly: "use ux-designer-rick on the checkout flow", or `@ux-designer-rick` in OpenCode.
 
 | Agent | Role |
 |---|---|
+| `product-rick` | requirements, scope, user stories, acceptance criteria (writes docs only) |
+| `architect-rick` | architecture, tech choices, API contracts, ADRs (no production code) |
+| `ux-designer-rick` | user flows, wireframes, states, UX copy, usability and a11y review |
+| `ui-designer-rick` | visual design, tokens, theming, component styling |
+| `frontend-rick` | web UI: components, pages, state, forms, performance, a11y |
+| `backend-rick` | APIs, business logic, auth, jobs, integrations |
+| `database-rick` | schema, migrations, indexes, query performance |
+| `mobile-rick` | React Native, Flutter, native iOS and Android |
+| `devops-rick` | CI/CD, containers, infrastructure, deployment (never deploys without a go-ahead) |
+| `docs-rick` | READMEs, API docs, runbooks, changelogs, verified against the code |
 | `explorer` | read-only search and code mapping |
-| `code-writer` | writes production code |
+| `code-writer` | generic implementation when no specialist fits |
 | `test-writer` | writes new tests and failing regression tests (test files only); analysis-only mode for `/ship` |
 | `test-runner` | runs the existing suite and fixes broken tests |
 | `code-reviewer` | severity-ranked review of a diff (read-only) |
-| `pen-tester` | **on demand only.** Security audit plus safe confirmation against local or authorized targets. No workflow uses it; ask for it directly ("use the pen-tester on the auth module", or `@pen-tester` in OpenCode) |
+| `pen-tester` | **on demand only.** Security audit plus safe confirmation against local or authorized targets. Outside the Citadel's workflow; ask for it directly ("use the pen-tester on the auth module", or `@pen-tester` in OpenCode) |
 
 **Skills**: `commit-message`, `code-review-checklist`, `write-tests`, `definition-of-done`
 
 ### Orchestration rules
 
-- **Only the main session (or a slash command) orchestrates.** Agents return reports; they never call each other. (Claude Code subagents can't start subagents anyway, which is why `/master` is a workflow.)
+- **Only the main session (or a slash command) orchestrates.** Agents return reports; they never call each other. (Claude Code subagents can't start subagents anyway, which is why Evil Morty is a workflow, not an agent.)
 - **Parallel only when independent.** Reviews of the same diff fan out in one turn. Red → green → verify stays sequential.
-- **Direct beats orchestrated.** "Review this file" goes straight to `code-reviewer`. Use `/master` when there are several phases.
+- **Direct beats orchestrated.** "Review this file" goes straight to `code-reviewer`. Use `/evil-morty` when there are several phases.
 
 ## How items map to each tool
 
